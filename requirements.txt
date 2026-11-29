@@ -1,0 +1,11 @@
+# Hands-on "The Case of the Too-Good Tagger" -- Python 3.9 or newer (3.11 / 3.12 recommended)
+# Install (China):  python -m pip install -r requirements.txt -i https://pypi.tuna.tsinghua.edu.cn/simple
+# Linux users: install the small CPU-only torch first, see INSTALL.md.
+numpy>=1.22
+pandas>=1.4
+pyarrow>=10
+matplotlib>=3.5
+scikit-learn>=1.1
+torch>=2.0
+jupyterlab>=3.6
+ipykernel
