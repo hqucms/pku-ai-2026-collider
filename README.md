@@ -51,7 +51,8 @@ No particle physics background needed; Python, basic ML and PyTorch are enough. 
 ## Data
 
 Two small Parquet files (one row per jet, particles stored as lists), downloaded automatically from
-`https://hqu.web.cern.ch/datasets/PKU-AI2026/`:
+[ModelScope](https://modelscope.cn/datasets/hquphy/PKU-AI2026-collider-jets) (mirror:
+`https://hqu.web.cern.ch/datasets/PKU-AI2026/`):
 
 | file | content |
 |---|---|

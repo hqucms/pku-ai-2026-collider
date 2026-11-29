@@ -48,7 +48,8 @@ TYPE_STYLE = {  # marker, colour, filled
 # ------------------------------------------------------------------------------------------------------------ data
 
 BASE_URLS = [
-    "https://hqu.web.cern.ch/datasets/PKU-AI2026/",
+    "https://modelscope.cn/datasets/hquphy/PKU-AI2026-collider-jets/resolve/master/",  # ModelScope (fast in China)
+    "https://hqu.web.cern.ch/datasets/PKU-AI2026/",  # CERN mirror
 ]
 if os.environ.get("JETUTILS_MIRROR"):  # e.g. a course-internal mirror: set JETUTILS_MIRROR=https://.../
     BASE_URLS.insert(0, os.environ["JETUTILS_MIRROR"].rstrip("/") + "/")

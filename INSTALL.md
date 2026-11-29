@@ -93,6 +93,7 @@ in the activated environment, then pick "Python (jets)".
 ## Troubleshooting (FAQ)
 
 **`check_env.py` cannot download the data.** Download the two files with a browser from
+<https://modelscope.cn/datasets/hquphy/PKU-AI2026-collider-jets/files> or
 `https://hqu.web.cern.ch/datasets/PKU-AI2026/jets_sim.parquet` and `.../jets_data.parquet` (or get them from a
 classmate / USB stick / the course chat) and put them into the `data/` folder next to the notebook. The checksums are
 verified automatically. Behind a proxy, set `HTTPS_PROXY=http://host:port` before starting Python.
