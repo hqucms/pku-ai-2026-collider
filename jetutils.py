@@ -871,6 +871,66 @@ class Timer:
         print(f"[{self.what or 'done'}: {self.dt:.1f} s]")
 
 
+# ---------------------------------------------------------------------------------------------------------- rescue
+
+_RESCUE = {
+    "DeepSets": """class DeepSets(nn.Module):
+    def __init__(self, n_features, n_classes=3, hidden=64):
+        super().__init__()
+        self.phi = nn.Sequential(nn.Linear(n_features, hidden), nn.ReLU(),
+                                 nn.Linear(hidden, hidden), nn.ReLU(),
+                                 nn.Linear(hidden, hidden), nn.ReLU())
+        self.rho = nn.Sequential(nn.Linear(hidden, hidden), nn.ReLU(),
+                                 nn.Linear(hidden, n_classes))
+
+    def forward(self, x, mask):
+        h = self.phi(x)                        # [B, P, hidden]
+        h = h * mask.unsqueeze(-1)             # padded particles contribute 0
+        z = h.sum(dim=1) / 32.0                # [B, hidden]  permutation-invariant pooling
+        return self.rho(z)                     # [B, n_classes] logits
+""",
+    "train_model": """def train_model(model, X, mask, y, X_val, mask_val, y_val, epochs=10, batch_size=256, lr=3e-3):
+    opt = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=1e-4)
+    n_steps = epochs * math.ceil(len(X) / batch_size)
+    sched = torch.optim.lr_scheduler.OneCycleLR(opt, max_lr=lr, total_steps=n_steps, pct_start=0.2)
+    loss_fn = nn.CrossEntropyLoss()
+    t0 = time.time()
+    for epoch in range(epochs):
+        model.train()
+        total = 0.0
+        for xb, mb, yb in ju.batches(X, mask, y, batch_size=batch_size, shuffle=True, seed=epoch):
+            logits = model(xb, mb)
+            loss = loss_fn(logits, yb)
+            opt.zero_grad()
+            loss.backward()
+            opt.step()
+            sched.step()
+            total += loss.item() * len(yb)
+        val_acc = (ju.predict(model, X_val, mask_val).argmax(1) == y_val).mean()
+        print(f"epoch {epoch + 1:2d}  loss {total / len(X):.4f}  val acc {val_acc:.3f}  [{time.time() - t0:.0f} s]")
+""",
+}
+
+
+def rescue(name: str, show: bool = True):
+    """Return a working version of a ✏️ cell of section 2 ("DeepSets" or "train_model") and print its code.
+
+    Usage:  DeepSets = ju.rescue("DeepSets");   train_model = ju.rescue("train_model")
+    """
+    import math as _math
+    import torch
+    from torch import nn
+    if name not in _RESCUE:
+        raise ValueError(f"rescue() knows {sorted(_RESCUE)}, not {name!r}")
+    src = _RESCUE[name]
+    ns = {"torch": torch, "nn": nn, "math": _math, "time": time, "ju": sys.modules[__name__]}
+    exec(compile(src, f"<rescue {name}>", "exec"), ns)
+    if show:
+        print("🛟 rescue: this is the code you were writing; compare it with your own attempt.\n")
+        print(src)
+    return ns[name]
+
+
 # ---------------------------------------------------------------------------------------------------------- unlock
 # The answer is not stored here: only salted hashes of keywords. The reward is encrypted with a key that is derived
 # from the keywords of a correct hypothesis. (Yes, you could brute-force it. Detective work is more fun.)
